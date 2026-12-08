@@ -1,7 +1,6 @@
 use std::path::PathBuf;
 
-/// `<Downloads>\YouTube`. Uses the real Downloads known folder, which people
-/// (and OneDrive) often move off `%USERPROFILE%\Downloads`.
+/// Uses the real Downloads known folder, which people (and OneDrive) often move off `%USERPROFILE%\Downloads`.
 pub fn default_output_dir() -> PathBuf {
     downloads_dir()
         .or_else(|| std::env::var_os("USERPROFILE").map(|home| PathBuf::from(home).join("Downloads")))

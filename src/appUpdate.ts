@@ -32,7 +32,6 @@ export function reduceUpdate(state: UpdateState, event: UpdateEvent): UpdateStat
   }
 }
 
-/** The check is blocked while downloads run: the installer closes the app. */
 export function checkEnabled(state: UpdateState, queueBusy: boolean): boolean {
   return !queueBusy && state.kind !== "checking" && state.kind !== "installing";
 }

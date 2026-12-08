@@ -1,5 +1,3 @@
-//! The only interface the frontend can call (contract: docs/rust-rewrite/design.md).
-
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::path::PathBuf;
 use std::sync::{Arc, RwLock};
@@ -23,10 +21,8 @@ const UPDATE_POLL: Duration = Duration::from_secs(6 * 60 * 60);
 pub struct AppState {
     settings: Arc<RwLock<Settings>>,
     settings_path: PathBuf,
-    /// Set once the user confirmed closing while jobs were still running.
     pub close_confirmed: AtomicBool,
-    /// When the close question was last sent and whether the window showed it.
-    /// If the webview never answers (crashed, reloading), a second close goes through.
+    /// When the close question was last sent and whether the window showed it. If the webview never answers (crashed, reloading), a second close goes through.
     pub close_prompt: std::sync::Mutex<Option<(std::time::Instant, bool)>>,
     settings_save: tokio::sync::Mutex<()>,
     client: reqwest::Client,
@@ -58,9 +54,7 @@ impl AppState {
 #[tauri::command]
 pub async fn prepare_tools(app: AppHandle, state: State<'_, AppState>) -> Result<(), String> {
     {
-        // One owner for bin\ (also serializes StrictMode's double call); the write
-        // gate only when something will be installed, so a reload during a
-        // download does not wait for it to finish.
+        // One owner for bin\ (also serializes StrictMode's double call); the write gate only when something will be installed, so a reload during a download does not wait for it to finish.
         let _files = state.updater.files().await;
         let _swap = if tools::needs_install(&state.paths) { Some(state.updater.exclusive().await) } else { None };
         tools::prepare(&state.paths, &state.client, &|progress| {
@@ -90,7 +84,6 @@ pub async fn prepare_tools(app: AppHandle, state: State<'_, AppState>) -> Result
     Ok(())
 }
 
-/// Versions and hashes of the installed tools, so a log shows exactly what ran.
 async fn log_tool_versions(paths: &ToolPaths) {
     let state = std::fs::read_to_string(paths.bin.join("state.json")).unwrap_or_default();
     applog!("app {} tools {}", env!("CARGO_PKG_VERSION"), state.split_whitespace().collect::<String>());
@@ -142,7 +135,6 @@ pub struct SaveItem {
     title: String,
 }
 
-/// `skip_done`: batch saves ("全部存成音樂") leave out items already saved.
 #[tauri::command]
 pub fn enqueue(queue: State<'_, Queue>, items: Vec<SaveItem>, format: SaveFormat, skip_done: bool) -> Vec<JobId> {
     queue.enqueue(
@@ -159,13 +151,11 @@ pub fn cancel_job(queue: State<'_, Queue>, id: JobId) {
     queue.cancel(id);
 }
 
-/// Lets the window rebuild its state after a reload.
 #[tauri::command]
 pub fn list_jobs(queue: State<'_, Queue>) -> Vec<Job> {
     queue.jobs()
 }
 
-/// Text for "複製問題資訊": what failed and the recent log, for Bobo to read.
 #[tauri::command]
 pub fn diagnostics(queue: State<'_, Queue>, state: State<'_, AppState>, id: Option<JobId>) -> String {
     let job = id.and_then(|id| queue.jobs().into_iter().find(|job| job.id == id));
@@ -193,8 +183,7 @@ pub fn diagnostics(queue: State<'_, Queue>, state: State<'_, AppState>, id: Opti
     text
 }
 
-/// Only reveals files this app produced, so the frontend cannot open arbitrary
-/// paths. If the file was moved or deleted, opens the folder it was saved in.
+/// Only reveals files this app produced, so the frontend cannot open arbitrary paths.
 #[tauri::command]
 pub fn open_folder(queue: State<'_, Queue>, id: JobId) -> Result<(), String> {
     let path = queue
@@ -223,8 +212,7 @@ pub fn start_queue(app: &AppHandle, state: &AppState) -> Queue {
         updater: Arc::clone(&state.updater),
         output_dir: {
             let settings = Arc::clone(&state.settings);
-            // Clone first: effective_output_dir touches the disk, which can be slow,
-            // and must not hold the lock set_settings needs.
+            // Clone first: effective_output_dir touches the disk, which can be slow, and must not hold the lock set_settings needs.
             Box::new(move || {
                 let current = settings.read().unwrap().clone();
                 current.effective_output_dir()
@@ -239,7 +227,6 @@ pub fn start_queue(app: &AppHandle, state: &AppState) -> Queue {
     queue
 }
 
-/// Queues local files for conversion; `paths` come from the file picker or a drop.
 #[tauri::command]
 pub fn convert_files(queue: State<'_, Queue>, paths: Vec<String>, format: SaveFormat) -> Vec<JobId> {
     queue.enqueue(
@@ -284,8 +271,7 @@ fn settings_view(state: &AppState) -> SettingsView {
     }
 }
 
-// async: these touch the disk (a sleeping USB drive can take seconds), and
-// synchronous commands run on the UI thread.
+// async: these touch the disk (a sleeping USB drive can take seconds), and synchronous commands run on the UI thread.
 #[tauri::command]
 pub async fn get_settings(state: State<'_, AppState>) -> Result<SettingsView, String> {
     Ok(settings_view(&state))
@@ -310,16 +296,13 @@ pub async fn set_settings(state: State<'_, AppState>, patch: SettingsPatch) -> R
     Ok(settings_view(&state))
 }
 
-/// Opens the old Electron version's download folder ("以前存的歌在這裡").
 #[tauri::command]
 pub fn open_old_folder() -> Result<(), String> {
     let dir = app_settings::old_download_folder().ok_or_else(|| "not_found".to_owned())?;
     tauri_plugin_opener::open_path(dir, None::<&str>).map_err(|_| "open_failed".to_owned())
 }
 
-/// The user confirmed closing although jobs were running. Cancel them first and
-/// give the runners a moment to delete their unfinished files: a hard kill by
-/// the Job Object can leave a truncated `.mp3` with a clean-looking name.
+/// Cancel them first and give the runners a moment to delete their unfinished files: a hard kill by the Job Object can leave a truncated `.mp3` with a clean-looking name.
 #[tauri::command]
 pub async fn close_anyway(app: AppHandle, state: State<'_, AppState>) -> Result<(), String> {
     state.close_confirmed.store(true, Ordering::Relaxed);
@@ -327,7 +310,6 @@ pub async fn close_anyway(app: AppHandle, state: State<'_, AppState>) -> Result<
     Ok(())
 }
 
-/// The window acknowledges that it is showing the close question.
 #[tauri::command]
 pub fn close_prompt_shown(state: State<'_, AppState>) {
     if let Some((_, shown)) = state.close_prompt.lock().unwrap().as_mut() {
@@ -335,7 +317,6 @@ pub fn close_prompt_shown(state: State<'_, AppState>) {
     }
 }
 
-/// Cancels everything, lets the runners clean up (at most 10 s), then exits.
 pub async fn shutdown_gracefully(app: AppHandle) {
     if let Some(queue) = app.try_state::<Queue>() {
         queue.cancel_all();

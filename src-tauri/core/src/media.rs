@@ -1,5 +1,3 @@
-//! ffprobe / ffmpeg work after a download: make sure a video plays everywhere.
-
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -38,15 +36,12 @@ pub async fn video_codec(paths: &ToolPaths, file: &Path) -> Result<String, Media
     Ok(String::from_utf8_lossy(&out.stdout).trim().to_owned())
 }
 
-/// `C:\a\歌.mp4` → `C:\a\歌.h264.tmp.mp4`: keeps the job's `<base>.` prefix so
-/// a cancelled transcode is cleaned up with the rest of the job's files.
+/// `C:\a\歌.mp4` → `C:\a\歌.h264.tmp.mp4`: keeps the job's `<base>.` prefix so a cancelled transcode is cleaned up with the rest of the job's files.
 pub fn transcode_temp(file: &Path) -> PathBuf {
     let stem = file.file_stem().unwrap_or_default().to_string_lossy();
     file.with_file_name(format!("{stem}.h264.tmp.mp4"))
 }
 
-/// Converts to H.264/AAC and returns the result, always an `.mp4` (a `.webm`
-/// source is replaced by `<stem>.mp4`).
 pub async fn transcode_to_h264(
     paths: &ToolPaths,
     file: &Path,
@@ -107,7 +102,7 @@ fn read_stderr(spawned: &mut process::Spawned) -> tokio::task::JoinHandle<String
 mod tests {
     use super::*;
 
-    /// Needs the ffmpeg installed by the app. `npm run rs:test -- --ignored`.
+    /// Needs the ffmpeg installed by the app.
     #[tokio::test]
     #[ignore]
     async fn real_vp9_is_converted_to_h264() {

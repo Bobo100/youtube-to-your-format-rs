@@ -10,7 +10,6 @@ export type ToolsProgress = {
   total: number | null;
 };
 
-/** Rejects with an error code string such as "network" or "tool_blocked". */
 export function prepareTools(): Promise<void> {
   return invoke("prepare_tools");
 }
@@ -21,19 +20,16 @@ export type AppUpdateProgress = {
   total: number | null;
 };
 
-/** Resolves false when there is no newer release or it could not be installed.
- * When an update installs, the installer closes the app before this resolves. */
+/** When an update installs, the installer closes the app before this resolves. */
 export function installAppUpdate(): Promise<boolean> {
   return invoke("install_app_update");
 }
 
-/** Resolves to the newer version, or null when this one is the latest. Rejects with an error code. */
 export function checkAppUpdate(): Promise<string | null> {
   return invoke("check_app_update");
 }
 
-/** Checks again and installs the newest release (it may be newer than the one shown); on Windows
- * the installer closes the app. Resolves false when nothing is newer. Rejects with an error code. */
+/** Checks again and installs the newest release (it may be newer than the one shown) */
 export function installAppUpdateNow(): Promise<boolean> {
   return invoke("install_app_update_now");
 }
@@ -66,7 +62,6 @@ export type Lookup = {
 
 export type SaveFormat = "audio" | "video";
 
-/** Rejects with an error code string such as "network" or "lookup_failed". */
 export function lookup(input: string, wholePlaylist = false): Promise<Lookup> {
   return invoke("lookup", { input, wholePlaylist });
 }
@@ -88,7 +83,6 @@ export type Job = {
   error: string | null;
 };
 
-/** `skipDone`: leave out items already saved (used by "全部存成音樂"). */
 export function enqueue(items: VideoCard[], format: SaveFormat, skipDone = false): Promise<number[]> {
   return invoke("enqueue", {
     items: items.map(({ id, url, title }) => ({ id, url, title })),
@@ -113,12 +107,10 @@ export function onJobUpdated(handler: (job: Job) => void): Promise<UnlistenFn> {
   return listen<Job>("job-updated", (event) => handler(event.payload));
 }
 
-/** Plain-text report for Bobo: versions, what failed, recent log. */
 export function diagnostics(id?: number): Promise<string> {
   return invoke("diagnostics", { id: id ?? null });
 }
 
-/** Fired when a lookup failed like a YouTube change and yt-dlp is being updated. */
 export function onLookupUpdating(handler: () => void): Promise<UnlistenFn> {
   return listen("lookup-updating", () => handler());
 }
@@ -137,7 +129,6 @@ export type AppSettings = {
 
 export type SettingsView = {
   settings: AppSettings;
-  /** Where downloads go right now (the default if the chosen folder is gone). */
   outputDir: string;
   oldFolder: string | null;
   appVersion: string;
@@ -151,7 +142,6 @@ export function getSettings(): Promise<SettingsView> {
 /** Only the fields that changed; `outputDir: ""` resets to the default folder. */
 export type SettingsPatch = Partial<Omit<AppSettings, "outputDir">> & { outputDir?: string };
 
-/** Rejects with an error code such as "settings_save_failed" or "folder_not_writable". */
 export function setSettings(patch: SettingsPatch): Promise<SettingsView> {
   return invoke("set_settings", { patch });
 }

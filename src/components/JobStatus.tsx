@@ -15,8 +15,7 @@ export function JobStatus({ job, onRetry }: Props) {
   const [openError, setOpenError] = useState<string | null>(null);
   const [copied, setCopied] = useState<"yes" | "failed" | null>(null);
 
-  // The button that was pressed disappears when the state changes (save → cancel →
-  // open folder), which drops keyboard focus to <body>. Hand it to the new button.
+  // The button that was pressed disappears when the state changes (save → cancel → open folder), which drops keyboard focus to <body>.
   useEffect(() => {
     const lost = !document.activeElement || document.activeElement === document.body;
     if (lost) primary.current?.focus();

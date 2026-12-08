@@ -1,7 +1,3 @@
-//! Keeps yt-dlp current without anyone touching the family's computer:
-//! a daily background check, plus an immediate stable → nightly update when a
-//! download fails the way YouTube changes make it fail.
-
 use std::collections::{HashMap, HashSet};
 use std::future::Future;
 use std::sync::{Arc, Mutex};
@@ -19,8 +15,7 @@ use super::{stage_ytdlp, swap_ytdlp, ytdlp_release, ToolError, ToolPaths};
 use crate::applog;
 
 const DAILY: Duration = Duration::from_secs(24 * 60 * 60);
-/// A broken playlist fails every song; without this each one would ask GitHub
-/// again and burn the 60 requests/hour an unauthenticated IP gets.
+/// A broken playlist fails every song; without this each one would ask GitHub again and burn the 60 requests/hour an unauthenticated IP gets.
 const FORCED_COOLDOWN: Duration = Duration::from_secs(30 * 60);
 const RATE_LIMIT_PAUSE: Duration = Duration::from_secs(60 * 60);
 
@@ -39,7 +34,6 @@ impl Channel {
     }
 }
 
-/// Errors that a newer yt-dlp might fix.
 pub trait NeedsNewYtdlp {
     fn needs_new_ytdlp(&self) -> bool;
 }
@@ -59,12 +53,9 @@ struct Memo {
 pub struct Updater {
     paths: ToolPaths,
     client: Client,
-    /// Readers run yt-dlp; the writer swaps its folder. Windows cannot replace
-    /// files of a running exe, so a swap waits for every run to finish — and is
-    /// therefore kept as short as possible (download and unpack happen outside).
+    /// Windows cannot replace files of a running exe, so a swap waits for every run to finish — and is therefore kept as short as possible (download and unpack happen outside).
     gate: RwLock<()>,
-    /// Single owner of `bin\` staging files and state.json: `prepare` and the
-    /// updater both take it, so neither overwrites the other's work.
+    /// Single owner of `bin\` staging files and state.json: `prepare` and the updater both take it, so neither overwrites the other's work.
     files: tokio::sync::Mutex<()>,
     memo: Mutex<Memo>,
 }
@@ -80,12 +71,10 @@ impl Updater {
         })
     }
 
-    /// Hold this while yt-dlp runs.
     pub async fn running(&self) -> RwLockReadGuard<'_, ()> {
         self.gate.read().await
     }
 
-    /// For `prepare`: the files lock, plus the write gate when it will install.
     pub async fn files(&self) -> MutexGuard<'_, ()> {
         self.files.lock().await
     }
@@ -98,14 +87,11 @@ impl Updater {
         ToolState::load(&self.paths.bin.join("state.json")).ytdlp
     }
 
-    /// At most once a day; returns whether a new version was installed.
     pub async fn check_daily(&self) -> Result<bool, ToolError> {
         self.update(Channel::Stable, false, None).await
     }
 
-    /// Installs the channel's latest release if it is newer than what is installed.
-    /// `failed_on`: the version a failed run used; if it was replaced meanwhile,
-    /// returns `Ok(true)` at once so the caller retries with what is there now.
+    /// `failed_on`: the version a failed run used; if it was replaced meanwhile, returns `Ok(true)` at once so the caller retries with what is there now.
     pub async fn update(&self, channel: Channel, force: bool, failed_on: Option<&str>) -> Result<bool, ToolError> {
         let _files = self.files.lock().await;
         tokio::fs::create_dir_all(&self.paths.bin).await?;
@@ -164,11 +150,7 @@ impl Updater {
         true
     }
 
-    /// Runs `op`; if it fails in a way a newer yt-dlp might fix, updates (stable,
-    /// then nightly) and tries again. `on_repair` fires before each update so the
-    /// UI can say what is going on. `op` must take `running()` itself. A cancel
-    /// stops waiting at once; an install already under way finishes in the background
-    /// only as far as its current step.
+    /// `op` must take `running()` itself.
     pub async fn with_repair<T, E, F, Fut>(
         &self,
         op: F,
@@ -198,7 +180,6 @@ impl Updater {
     }
 }
 
-/// The retry policy, separate from the network so it can be tested on its own.
 async fn repair_loop<T, E, F, Fut, V, U, UFut>(
     mut op: F,
     version: V,
@@ -246,8 +227,6 @@ mod tests {
         }
     }
 
-    /// Runs the loop with scripted op results and update outcomes; returns the
-    /// result and the channels that were tried.
     async fn scripted(
         ops: Vec<Result<(), Broken>>,
         updates: Vec<Result<bool, ToolError>>,
@@ -322,9 +301,7 @@ mod tests {
         assert_eq!(tried, [Channel::Stable, Channel::Nightly]);
     }
 
-    /// The QA scenario "YouTube changed": an outdated yt-dlp fails a real download,
-    /// the runner updates it and the retry succeeds. Needs the app's installed
-    /// tools (hard-linked into a temp bin) and network. `-- --ignored`.
+    /// Needs the app's installed tools (hard-linked into a temp bin) and network.
     #[tokio::test]
     #[ignore]
     async fn real_outdated_ytdlp_is_updated_and_the_download_retried() {
@@ -391,8 +368,7 @@ mod tests {
         assert!(is_newer(&now, "2025.01.15"), "still on {now}");
     }
 
-    /// Real network. Installs the latest stable into a temp dir, then checks
-    /// that a second forced check finds nothing newer.
+    /// Real network.
     #[tokio::test]
     #[ignore]
     async fn real_update_installs_then_reports_up_to_date() {

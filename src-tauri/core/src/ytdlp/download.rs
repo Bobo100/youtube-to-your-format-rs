@@ -64,7 +64,6 @@ impl DownloadError {
         }
     }
 
-    /// Last lines of yt-dlp's stderr, for "複製問題資訊".
     pub fn detail(&self) -> String {
         match self {
             Self::Failed { stderr } => tail(stderr, 30),
@@ -84,7 +83,6 @@ pub(crate) fn tail(text: &str, lines: usize) -> String {
     all[all.len().saturating_sub(lines)..].join("\n")
 }
 
-/// `cookies.txt` exported from a browser, for videos that need a login.
 pub fn find_cookies() -> Option<PathBuf> {
     let home = PathBuf::from(std::env::var_os("USERPROFILE")?);
     [home.join("cookies.txt"), home.join(".config").join("yt-cookies").join("cookies.txt")]
@@ -92,8 +90,7 @@ pub fn find_cookies() -> Option<PathBuf> {
         .find(|p| p.is_file())
 }
 
-/// yt-dlp writes the cookie jar back to `--cookies FILE` when it exits (and a
-/// kill mid-write truncates it), so each run gets a throwaway copy.
+/// yt-dlp writes the cookie jar back to `--cookies FILE` when it exits (and a kill mid-write truncates it), so each run gets a throwaway copy.
 pub fn prepared_cookies() -> Option<tempfile::TempPath> {
     let source = find_cookies()?;
     let copy = tempfile::Builder::new().prefix("ytf-cookies-").suffix(".txt").tempfile().ok()?;
@@ -110,7 +107,6 @@ pub fn download_args(
     cookies: Option<&Path>,
 ) -> Vec<OsString> {
     let mut args = base_args(paths);
-    // `<base>.ytf.<ext>` until the runner finishes the job (see `place_without_replacing`).
     let template = dir.join(format!("{}.{WORKING_MARK}.%(ext)s", escape_template(base)));
     args.extend(
         [
@@ -162,7 +158,6 @@ pub enum Update {
     Processing,
 }
 
-/// Runs yt-dlp for one item. Returns the file it produced.
 pub async fn run_download(
     paths: &ToolPaths,
     url: &str,

@@ -1,6 +1,5 @@
 name: Release
 
-# Push a tag `v<version>` matching tauri.conf.json to publish an installed-app update.
 on:
   push:
     tags: ["v*"]
@@ -27,8 +26,7 @@ jobs:
         run: |
           $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
           if ("v$version" -ne "${{ github.ref_name }}") { throw "tag ${{ github.ref_name }} does not match app version $version" }
-      # Installed apps read releases/latest/download/latest.json, so the release must be
-      # published (not a draft) and not a prerelease, or GitHub never marks it latest.
+      # Installed apps read releases/latest/download/latest.json, so the release must be published (not a draft) and not a prerelease, or GitHub never marks it latest.
       - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

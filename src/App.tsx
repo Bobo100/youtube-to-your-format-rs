@@ -35,7 +35,6 @@ import "./styles.css";
 type Phase = "preparing" | "ready";
 type Screen = "home" | "convert" | "settings";
 
-/** Applies text size, colours and language to the whole document. */
 function applySettings(settings: AppSettings) {
   const root = document.documentElement;
   root.style.fontSize = settings.fontSize === "large" ? "18px" : "20px";
@@ -108,8 +107,7 @@ export default function App() {
       });
   };
 
-  // The pressed header button unmounts on a screen change; give focus to the
-  // new screen's first control instead of dropping it to <body>.
+  // The pressed header button unmounts on a screen change; give focus to the new screen's first control instead of dropping it to <body>.
   useEffect(() => {
     if (phase !== "ready") return;
     document.getElementById(FIRST_CONTROL[screen])?.focus();
@@ -157,9 +155,7 @@ export default function App() {
   };
 
   useEffect(() => {
-    // Start only after the listener is registered so no early progress is missed.
-    // In StrictMode the first effect is cleaned up before listen() resolves, so
-    // prepare() runs once.
+    // Start only after the listener is registered so no early progress is missed. In StrictMode the first effect is cleaned up before listen() resolves, so prepare() runs once.
     let cancelled = false;
     let stops: (() => void)[] = [];
     Promise.all([
@@ -171,8 +167,7 @@ export default function App() {
         return;
       }
       stops = unlisteners;
-      // A new release installs before the tools or the queue start, because the
-      // installer closes the app; if it cannot install, this version carries on.
+      // A new release installs before the tools or the queue start, because the installer closes the app; if it cannot install, this version carries on.
       installAppUpdate()
         .catch(() => false)
         .then((installed) => {

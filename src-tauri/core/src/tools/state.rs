@@ -3,7 +3,6 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
-/// Installed tool versions, stored next to the binaries in `bin/state.json`.
 #[derive(Debug, Default, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ToolState {
     pub ytdlp: Option<String>,
@@ -15,7 +14,6 @@ pub struct ToolState {
 }
 
 impl ToolState {
-    /// A missing or corrupt file means "nothing installed": tools get reinstalled.
     pub fn load(path: &Path) -> Self {
         std::fs::read(path)
             .ok()

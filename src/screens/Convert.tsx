@@ -88,7 +88,6 @@ export function Convert({ jobs }: Props) {
       .finally(() => setStarting(false));
   };
 
-  // Radio group keyboard pattern: arrows move and select.
   const onChipKey = (event: KeyboardEvent) => {
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
     event.preventDefault();

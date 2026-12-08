@@ -1,6 +1,3 @@
-//! Turns yt-dlp's stderr into a reason the UI can explain in plain words, and
-//! decides whether a newer yt-dlp might fix it.
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum YtError {
     Network,
@@ -35,8 +32,7 @@ impl YtError {
         }
     }
 
-    /// YouTube breakage shows up as extractor errors and, with SABR-only
-    /// streams, as "Requested format is not available".
+    /// YouTube breakage shows up as extractor errors and, with SABR-only streams, as "Requested format is not available".
     pub fn may_be_fixed_by_update(self) -> bool {
         matches!(self, Self::Extractor | Self::FormatUnavailable)
     }

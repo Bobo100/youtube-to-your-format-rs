@@ -1,6 +1,4 @@
-//! Plain-text log in `%LOCALAPPDATA%\youtube-to-your-format\logs\`. Bobo reads
-//! it (via "複製問題資訊") when a family member reports a problem, so every
-//! line is self-contained: UTC time + message.
+//! Bobo reads it (via "複製問題資訊") when a family member reports a problem, so every line is self-contained: UTC time + message.
 
 use std::fs::{self, OpenOptions};
 use std::io::Write;
@@ -13,7 +11,6 @@ const KEEP: usize = 5;
 
 static DIR: Mutex<Option<PathBuf>> = Mutex::new(None);
 
-/// Logs `format!` arguments; before `init` lines only go to stderr.
 #[macro_export]
 macro_rules! applog {
     ($($arg:tt)*) => {
@@ -45,7 +42,6 @@ pub fn write(message: &str) {
     }
 }
 
-/// The last `lines` lines of the current log.
 pub fn tail(lines: usize) -> String {
     let guard = DIR.lock().unwrap();
     let Some(text) = guard.as_ref().and_then(|dir| fs::read_to_string(dir.join("app.log")).ok()) else {
@@ -60,8 +56,7 @@ fn numbered(dir: &Path, n: usize) -> PathBuf {
 }
 
 fn rotate(dir: &Path) {
-    // Move the live file aside first: if something holds it open, keep the
-    // history instead of shifting (and deleting) numbered files on every write.
+    // Move the live file aside first: if something holds it open, keep the history instead of shifting (and deleting) numbered files on every write.
     let aside = dir.join("app.rotating.log");
     if fs::rename(dir.join("app.log"), &aside).is_err() {
         return;
@@ -78,7 +73,6 @@ fn utc_now() -> String {
     format_utc(secs)
 }
 
-/// `YYYY-MM-DD HH:MM:SSZ` (Howard Hinnant's civil-from-days).
 fn format_utc(secs: u64) -> String {
     let days = (secs / 86_400) as i64;
     let rem = secs % 86_400;

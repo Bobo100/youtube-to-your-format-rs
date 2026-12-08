@@ -7,8 +7,7 @@ type Props = {
   onClose: () => Promise<void>;
 };
 
-/** Shown when the window is closed while downloads are still running. The rest
- * of the app is made `inert` by the parent while this is open. */
+/** The rest of the app is made `inert` by the parent while this is open. */
 export function CloseDialog({ onKeep, onClose }: Props) {
   const keep = useRef<HTMLButtonElement>(null);
   const [closing, setClosing] = useState(false);

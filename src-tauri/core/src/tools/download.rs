@@ -11,15 +11,13 @@ use super::ToolError;
 
 const ATTEMPTS: u32 = 3;
 
-/// The partial file is keyed by the expected hash, so a leftover from another
-/// version (after a pin bump or a new yt-dlp release) is never resumed.
+/// The partial file is keyed by the expected hash, so a leftover from another version (after a pin bump or a new yt-dlp release) is never resumed.
 pub fn part_path(dest: &Path, sha256: &str) -> PathBuf {
     let mut name = dest.as_os_str().to_owned();
     name.push(format!(".{}.part", &sha256[..sha256.len().min(8)]));
     PathBuf::from(name)
 }
 
-/// Retries transient failures with backoff; permanent ones (4xx) fail at once.
 pub async fn with_retry<T, F, Fut>(mut op: F) -> Result<T, ToolError>
 where
     F: FnMut() -> Fut,
@@ -37,9 +35,7 @@ where
     }
 }
 
-/// Downloads `url` to `dest`, resuming a previous partial file, and only moves
-/// it into place once its SHA-256 matches. A mismatch deletes the partial file
-/// so the next attempt starts clean.
+/// A mismatch deletes the partial file so the next attempt starts clean.
 pub async fn download_verified(
     client: &Client,
     url: &str,
@@ -211,7 +207,7 @@ mod tests {
         assert!(dest.exists() && !part.exists());
     }
 
-    /// Real download (~35 MB). Proves a partial file is resumed with a Range request.
+    /// Real download (~35 MB).
     #[tokio::test]
     #[ignore]
     async fn resumes_a_partial_download() {

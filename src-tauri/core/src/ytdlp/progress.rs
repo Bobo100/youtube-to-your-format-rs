@@ -1,5 +1,3 @@
-//! Parses the machine-readable lines our download arguments ask yt-dlp for.
-
 use serde_json::Value;
 
 pub const PROGRESS_PREFIX: &str = "YTFP ";
@@ -14,8 +12,7 @@ pub enum LineEvent {
     FinalPath(String),
 }
 
-/// A video download is two streams (video, then audio) that each run 0→100%;
-/// this folds them into one bar.
+/// A video download is two streams (video, then audio) that each run 0→100%; this folds them into one bar.
 pub struct ProgressTracker {
     streams: usize,
     index: usize,
@@ -37,8 +34,7 @@ impl ProgressTracker {
         if file.is_some() && file != self.current {
             match &self.current {
                 Some(_) => self.index = (self.index + 1).min(self.streams - 1),
-                // A merged download writes `<base>.f<format>.<ext>` per stream; a
-                // single-file fallback (`b`) writes `<base>.<ext>` and is the only stream.
+                // A merged download writes `<base>.f<format>.<ext>` per stream; a single-file fallback (`b`) writes `<base>.<ext>` and is the only stream.
                 None if !file.as_deref().is_some_and(is_format_stream) => self.streams = 1,
                 None => {}
             }

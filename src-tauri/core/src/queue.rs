@@ -1,5 +1,4 @@
-//! One-at-a-time download queue. Every state change is emitted as a full Job
-//! snapshot (`job-updated`), so a missed event never leaves the UI out of sync.
+//! Every state change is emitted as a full Job snapshot (`job-updated`), so a missed event never leaves the UI out of sync.
 
 use std::collections::HashMap;
 use std::future::Future;
@@ -22,7 +21,6 @@ pub enum JobState {
     Queued,
     Downloading,
     Processing,
-    /// yt-dlp is being updated after a failure that looked like a YouTube change.
     Updating,
     Done,
     Failed,
@@ -48,8 +46,7 @@ pub enum JobKind {
 #[serde(rename_all = "camelCase")]
 pub struct Job {
     pub id: JobId,
-    /// Bumped on every change. Events can arrive out of order (cancel runs on a
-    /// command thread, the worker on another), so the UI keeps the highest rev.
+    /// Events can arrive out of order (cancel runs on a command thread, the worker on another), so the UI keeps the highest rev.
     pub rev: u64,
     pub kind: JobKind,
     pub video_id: String,
@@ -87,7 +84,6 @@ pub enum RunOutcome {
 
 pub type RunFuture<'a> = Pin<Box<dyn Future<Output = RunOutcome> + Send + 'a>>;
 
-/// Does the actual work for one job; the real one drives yt-dlp + ffmpeg.
 pub trait Runner: Send + Sync + 'static {
     fn run<'a>(
         &'a self,
@@ -114,7 +110,6 @@ pub struct Queue {
 }
 
 impl Queue {
-    /// Returns the queue and its worker; the caller spawns the worker on its runtime.
     pub fn new(
         runner: Arc<dyn Runner>,
         emit: impl Fn(&Job) + Send + Sync + 'static,
@@ -132,14 +127,11 @@ impl Queue {
         (Self { inner }, worker)
     }
 
-    /// An item already queued or running in the same format is not added again
-    /// (its id is returned instead); with `skip_done`, neither is one already saved.
     pub fn enqueue(&self, requests: Vec<Request>, skip_done: bool) -> Vec<JobId> {
         requests
             .into_iter()
             .map(|request| {
-                // One lock for check + insert, so two clicks racing on command
-                // threads cannot both add the same item.
+                // One lock for check + insert, so two clicks racing on command threads cannot both add the same item.
                 let mut jobs = self.inner.jobs.lock().unwrap();
                 let existing = jobs.iter().rev().find_map(|job| {
                     let same = job.kind == request.kind
@@ -175,7 +167,6 @@ impl Queue {
             .collect()
     }
 
-    /// Queued jobs are marked canceled at once; a running one is killed by its runner.
     pub fn cancel(&self, id: JobId) {
         if let Some(token) = self.inner.cancels.lock().unwrap().get(&id) {
             token.cancel();
@@ -190,13 +181,11 @@ impl Queue {
         });
     }
 
-    /// Technical details of a failed job, for "複製問題資訊".
     pub fn detail(&self, id: JobId) -> Option<String> {
         self.inner.details.lock().unwrap().get(&id).cloned()
     }
 
-    /// Cancels everything queued or running (before closing the app, so each
-    /// runner deletes its unfinished files instead of being killed mid-write).
+    /// Cancels everything queued or running (before closing the app, so each runner deletes its unfinished files instead of being killed mid-write).
     pub fn cancel_all(&self) {
         let active: Vec<JobId> = self.inner.jobs.lock().unwrap().iter().filter(|j| j.state.is_active()).map(|j| j.id).collect();
         for id in active {
@@ -214,8 +203,7 @@ impl Queue {
 }
 
 impl Inner {
-    /// Applies `change`; when it reports a change, bumps `rev` and emits while
-    /// still holding the lock so snapshots leave in the order they were made.
+    /// Applies `change`; when it reports a change, bumps `rev` and emits while still holding the lock so snapshots leave in the order they were made.
     fn update_and_emit_if(&self, id: JobId, change: impl FnOnce(&mut Job) -> bool) -> Option<Job> {
         let mut jobs = self.jobs.lock().unwrap();
         let job = jobs.iter_mut().find(|j| j.id == id)?;
@@ -247,7 +235,7 @@ async fn work(inner: Arc<Inner>, runner: Arc<dyn Runner>, mut rx: mpsc::Unbounde
             continue;
         };
         if job.state != JobState::Downloading {
-            continue; // canceled while queued
+            continue;
         }
         let token = inner.cancels.lock().unwrap().get(&id).cloned().unwrap_or_default();
         let update_inner = Arc::clone(&inner);
@@ -406,7 +394,7 @@ mod tests {
         let (queue, events) = start();
         let ids = queue.enqueue(vec![request("a")], false);
         settle(&queue).await;
-        queue.cancel(ids[0]); // finished job: nothing changes, nothing is emitted
+        queue.cancel(ids[0]);
         let revs: Vec<u64> = events.lock().unwrap().iter().map(|j| j.rev).collect();
         assert!(revs.windows(2).all(|w| w[0] < w[1]), "{revs:?}");
         assert_eq!(*revs.last().unwrap(), queue.jobs()[0].rev);

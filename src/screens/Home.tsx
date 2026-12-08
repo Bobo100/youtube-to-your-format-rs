@@ -8,7 +8,6 @@ import { activeOfKind, latestJobFor, offScreenJobs } from "../jobs";
 
 type Props = {
   jobs: Job[];
-  /** `skipDone` is set by the batch button so saved songs are not fetched again. */
   onSave: (cards: VideoCard[], format: SaveFormat, skipDone?: boolean) => Promise<void>;
 };
 
@@ -174,7 +173,6 @@ function Results({
   );
 }
 
-/** Guards against double clicks while the batch is being queued. */
 function SaveAllButton({ onClick }: { onClick: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
   const click = () => {

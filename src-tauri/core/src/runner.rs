@@ -1,5 +1,3 @@
-//! The real queue runner: yt-dlp download, then make sure a video is H.264.
-
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -52,8 +50,7 @@ impl Runner for YtDlpRunner {
 }
 
 impl YtDlpRunner {
-    /// Never uses `remove_job_files`: the source shares the output's name prefix,
-    /// so only conversion's own working file may be deleted (run_convert does that).
+    /// Never uses `remove_job_files`: the source shares the output's name prefix, so only conversion's own working file may be deleted (run_convert does that).
     async fn convert(&self, job: &Job, cancel: &CancellationToken, update: &(dyn Fn(RunUpdate) + Send + Sync)) -> RunOutcome {
         let source = PathBuf::from(&job.url);
         let report = |p: Option<f64>| match p {
@@ -107,8 +104,7 @@ impl YtDlpRunner {
             path
         } else {
             update(RunUpdate::Processing);
-            // `--recode-video` only looks at the container (VP9 inside mp4 passes),
-            // so check the codec and convert only when needed.
+            // `--recode-video` only looks at the container (VP9 inside mp4 passes), so check the codec and convert only when needed.
             match media::video_codec(&self.paths, &path).await {
                 Ok(codec) if codec == "h264" => path,
                 Ok(_) => match media::transcode_to_h264(&self.paths, &path, cancel).await {
@@ -144,9 +140,7 @@ fn media_code(err: &MediaError) -> &'static str {
     }
 }
 
-/// Deletes every file of an unfinished job (`.part`, `.ytdl`, per-stream files).
-/// Safe because `unique_base` picked a prefix no existing file had. Retries
-/// because a just-killed child may still be releasing its handles.
+/// Safe because `unique_base` picked a prefix no existing file had. Retries because a just-killed child may still be releasing its handles.
 pub async fn remove_job_files(dir: &Path, base: &str) {
     let (dir, prefix) = (dir.to_owned(), format!("{}.", base.to_lowercase()));
     let _ = tokio::task::spawn_blocking(move || {
@@ -206,8 +200,7 @@ mod tests {
         }
     }
 
-    /// Real downloads of "Me at the zoo" (19 s, the first YouTube video).
-    /// Needs tools installed by the app. `npm run rs:test -- --ignored`.
+    /// Needs tools installed by the app.
     #[tokio::test]
     #[ignore]
     async fn real_audio_and_video_downloads() {
