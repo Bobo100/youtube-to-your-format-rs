@@ -1,10 +1,3 @@
-//! Local file conversion: anything ffmpeg can read → MP3 or MP4.
-//!
-//! ffmpeg writes to a reserved `.ytf-part` file; only a finished conversion is
-//! linked to its final name, never replacing an existing file. So a crash or
-//! cancel never leaves a clean-looking but broken `歌.mp3` next to the source,
-//! and nothing the user already has can be overwritten.
-
 use std::fs::OpenOptions;
 use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
@@ -54,7 +47,6 @@ impl ConvertError {
     }
 }
 
-/// A claimed working file plus the name it should end up with.
 #[derive(Debug)]
 pub struct Reservation {
     pub part: PathBuf,
@@ -63,13 +55,6 @@ pub struct Reservation {
     ext: &'static str,
 }
 
-/// Output naming:
-/// - next to the source, same name with the new extension: `歌.wav` → `歌.mp3`
-/// - already in the target format: `歌 (轉檔).mp4`
-/// - a name collision adds ` (2)` (decided at `finish`, atomically)
-///
-/// The working file is created with `create_new` in the source folder; if that
-/// folder cannot be written (a CD, a read-only share) it goes to `fallback_dir`.
 pub fn reserve(source: &Path, format: SaveFormat, fallback_dir: &Path) -> io::Result<Reservation> {
     let stem = sanitize(&source.file_stem().unwrap_or_default().to_string_lossy());
     let same_format = source.extension().is_some_and(|ext| ext.eq_ignore_ascii_case(format.extension()));
@@ -96,7 +81,6 @@ pub fn reserve(source: &Path, format: SaveFormat, fallback_dir: &Path) -> io::Re
 }
 
 impl Reservation {
-    /// Gives the finished file its final name without ever replacing a file.
     pub fn finish(self) -> io::Result<PathBuf> {
         place_without_replacing(&self.part, &self.dir, &self.wanted, self.ext)
     }
@@ -355,7 +339,7 @@ mod tests {
         assert_eq!(video.last().unwrap(), "o.part");
     }
 
-    /// Needs the ffmpeg installed by the app. `-- --ignored`.
+    /// Needs the ffmpeg installed by the app.
     #[tokio::test]
     #[ignore]
     async fn real_conversions_including_odd_sizes_and_silent_video() {

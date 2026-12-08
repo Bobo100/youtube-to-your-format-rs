@@ -1,6 +1,4 @@
-//! Pinned tool builds. Upgrading ffmpeg or Deno = edit these constants and ship
-//! a new app release. Hashes were checked against the publisher's own checksum
-//! (gyan.dev `.sha256`, Deno `.sha256sum`) when pinned.
+//! Hashes were checked against the publisher's own checksum (gyan.dev `.sha256`, Deno `.sha256sum`) when pinned.
 
 pub struct Pinned {
     pub version: &'static str,
@@ -8,8 +6,7 @@ pub struct Pinned {
     pub sha256: &'static str,
 }
 
-/// gyan.dev essentials build (includes libx264 + ffprobe). GyanD/codexffmpeg keeps
-/// every versioned release (back to 2020), unlike BtbN which prunes old builds.
+/// GyanD/codexffmpeg keeps every versioned release (back to 2020), unlike BtbN which prunes old builds.
 pub const FFMPEG: Pinned = Pinned {
     version: "9.0.2",
     url: "https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/ffmpeg-9.0.2-essentials_build.7z",

@@ -1,7 +1,4 @@
-//! The only place that may start child processes (CLAUDE.md hard rule).
-//! Every child is hidden (no console window), runs with UTF-8 I/O, and is put
-//! in a Job Object so cancelling — or the app dying — ends the whole tree:
-//! yt-dlp spawns ffmpeg, and the PyInstaller bootloader spawns python.
+//! Every child is hidden (no console window), runs with UTF-8 I/O, and is put in a Job Object so cancelling — or the app dying — ends the whole tree: yt-dlp spawns ffmpeg, and the PyInstaller bootloader spawns python.
 
 use std::ffi::OsStr;
 use std::io;
@@ -32,8 +29,7 @@ pub enum SpawnError {
     Other(#[from] io::Error),
 }
 
-/// Call once at startup. Children inherit the error mode, so a missing DLL in a
-/// tool fails fast instead of opening a hidden "system error" box that hangs it.
+/// Children inherit the error mode, so a missing DLL in a tool fails fast instead of opening a hidden "system error" box that hangs it.
 pub fn init() {
     #[cfg(windows)]
     unsafe {
@@ -65,8 +61,7 @@ impl Spawned {
     }
 }
 
-/// The child starts suspended and only runs after it is in the Job Object, so
-/// nothing it spawns can escape the job.
+/// The child starts suspended and only runs after it is in the Job Object, so nothing it spawns can escape the job.
 pub fn spawn(cmd: &mut Command) -> Result<Spawned, SpawnError> {
     let label = format!("{:?}", cmd.as_std().get_program());
     #[cfg(windows)]
@@ -86,7 +81,6 @@ pub fn spawn(cmd: &mut Command) -> Result<Spawned, SpawnError> {
     }
 }
 
-/// Runs to completion, killing the whole tree if it takes longer than `limit`.
 pub async fn run(cmd: &mut Command, limit: Duration) -> Result<Output, SpawnError> {
     let label = format!("{:?}", cmd.as_std().get_program());
     let Spawned { mut child, group } = spawn(cmd)?;
@@ -121,8 +115,7 @@ where
 }
 
 fn classify(err: io::Error, label: &str) -> SpawnError {
-    // ERROR_FILE_NOT_FOUND 2, ERROR_PATH_NOT_FOUND 3, ERROR_ACCESS_DENIED 5,
-    // ERROR_VIRUS_INFECTED 225, ERROR_VIRUS_DELETED 226
+    // ERROR_FILE_NOT_FOUND 2, ERROR_PATH_NOT_FOUND 3, ERROR_ACCESS_DENIED 5, ERROR_VIRUS_INFECTED 225, ERROR_VIRUS_DELETED 226
     match err.raw_os_error() {
         Some(2 | 3) => SpawnError::Missing(label.to_owned()),
         Some(5 | 225 | 226) => SpawnError::Blocked(label.to_owned()),

@@ -240,7 +240,6 @@ export type Language = "zh" | "en";
 
 let current: Record<MessageKey, string> = zh;
 
-/** Called by App when the setting changes; App re-renders everything afterwards. */
 export function setLanguage(language: Language) {
   current = language === "en" ? en : zh;
 }
@@ -261,12 +260,10 @@ function label(parts: string[]): string {
   return parts.map((part) => (part.toLowerCase() === "downloads" ? t("downloadsFolder") : part)).join(" › ");
 }
 
-/** `C:\Users\a\Downloads\YouTube` → `下載 › YouTube` (the last two folders). */
 export function dirLabel(dir: string): string {
   return label(dir.split(/[\\/]/).filter(Boolean).slice(-2));
 }
 
-/** The folder a file is in, labelled like `dirLabel`. */
 export function folderLabel(filePath: string): string {
   return label(filePath.split(/[\\/]/).filter(Boolean).slice(-3, -1));
 }

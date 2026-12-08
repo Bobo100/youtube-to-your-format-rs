@@ -1,5 +1,4 @@
-# No param() block on purpose: a declared parameter makes `powershell -File` parse
-# pass-through flags such as clippy's `-D warnings` as its own parameter names.
+# No param() block on purpose: a declared parameter makes `powershell -File` parse pass-through flags such as clippy's `-D warnings` as its own parameter names.
 $Command = $args
 
 $ErrorActionPreference = 'Stop'

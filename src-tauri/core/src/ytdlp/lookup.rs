@@ -39,12 +39,10 @@ pub struct Lookup {
     pub kind: LookupKind,
     pub title: Option<String>,
     pub items: Vec<VideoCard>,
-    /// The playlist has more entries than were listed.
     pub truncated: bool,
     /// Private, members-only, deleted or live entries left out of `items`.
     pub skipped: usize,
-    /// A single video opened from a link that also names a playlist (e.g. a Mix):
-    /// the UI offers "整個清單".
+    /// A single video opened from a link that also names a playlist (e.g. a Mix): the UI offers "整個清單".
     pub has_playlist: bool,
 }
 
@@ -107,8 +105,7 @@ pub fn lookup_args(
             if *has_video && !whole_playlist {
                 args.push("--no-playlist".into());
             }
-            // One past the limit: channel tabs and Mixes report no playlist_count,
-            // so an extra entry is the only way to know the list was cut.
+            // One past the limit: channel tabs and Mixes report no playlist_count, so an extra entry is the only way to know the list was cut.
             let range = format!("1:{}", PLAYLIST_LIMIT + 1);
             args.extend(["-I".into(), range.into(), "--".into(), url.into()]);
         }
@@ -390,7 +387,7 @@ mod tests {
         assert_eq!(offline.code(false), "network");
     }
 
-    /// Real network + yt-dlp. Needs tools installed by the app (`prepare_tools`).
+    /// Needs tools installed by the app (`prepare_tools`).
     #[tokio::test]
     #[ignore]
     async fn real_search_returns_cards() {

@@ -8,18 +8,12 @@ description = "給長輩用的 YouTube 下載 / 轉檔程式"
 authors = ["Bobo100"]
 edition = "2021"
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
-
 [lib]
-# The `_lib` suffix may seem redundant but it is necessary
-# to make the lib name unique and wouldn't conflict with the bin name.
-# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+# The `_lib` suffix may seem redundant but it is necessary to make the lib name unique and wouldn't conflict with the bin name.
 name = "ytf_lib"
-# cdylib/staticlib are only for mobile targets; on windows-gnu a cdylib hits
-# ld's 65535 export-ordinal limit ("export ordinal too large").
+# on windows-gnu a cdylib hits ld's 65535 export-ordinal limit ("export ordinal too large").
 crate-type = ["rlib"]
-# Tests live in `core/`. A Tauri-linked test exe dies with STATUS_ENTRYPOINT_NOT_FOUND
-# because it lacks the app manifest, so this crate builds no test targets.
+# A Tauri-linked test exe dies with STATUS_ENTRYPOINT_NOT_FOUND because it lacks the app manifest, so this crate builds no test targets.
 test = false
 doctest = false
 
@@ -43,7 +37,6 @@ tauri-plugin-dialog = "2.8.1"
 tauri-plugin-updater = "2"
 
 
-# Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
 [profile.release]
 codegen-units = 1
 lto = true

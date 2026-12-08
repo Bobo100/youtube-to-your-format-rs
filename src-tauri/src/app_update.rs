@@ -1,5 +1,3 @@
-//! Self-update of the app from GitHub Releases (`latest.json`, signed with the updater key).
-
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
@@ -11,9 +9,7 @@ use ytf_core::queue::Queue;
 
 /// A slow or blocked GitHub must not keep the family waiting on the start screen.
 const CHECK_TIMEOUT: Duration = Duration::from_secs(20);
-/// The installer is ~15 MB; this only stops a stalled download, not a slow one.
-/// Not set on the updater itself: its timeout covers each whole request, so a
-/// short one would cut every download on a slow line.
+/// Not set on the updater itself: its timeout covers each whole request, so a short one would cut every download on a slow line.
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(10 * 60);
 
 /// Set while a manual install runs, so leaving and reopening Settings can't start a second one.
@@ -27,14 +23,10 @@ struct AppUpdateProgress {
     total: Option<u64>,
 }
 
-/// Installs a newer release before anything else starts. On Windows the installer
-/// closes the app, so this only runs at startup while the queue is still empty.
-/// Returns false when there is nothing to install or the update failed; the app
-/// then carries on with the version it has.
+/// On Windows the installer closes the app, so this only runs at startup while the queue is still empty.
 #[tauri::command]
 pub async fn install_app_update(app: AppHandle, queue: State<'_, Queue>) -> Result<bool, ()> {
-    // Dev and debug builds are not installed copies; updating them would replace
-    // them with the released build.
+    // Dev and debug builds are not installed copies; updating them would replace them with the released build.
     if cfg!(debug_assertions) || queue.has_active() {
         return Ok(false);
     }
@@ -47,7 +39,6 @@ pub async fn install_app_update(app: AppHandle, queue: State<'_, Queue>) -> Resu
     }
 }
 
-/// The Settings button: installing is a separate step so the user can decline.
 #[tauri::command]
 pub async fn check_app_update(app: AppHandle, queue: State<'_, Queue>) -> Result<Option<String>, String> {
     if queue.has_active() {
@@ -59,7 +50,6 @@ pub async fn check_app_update(app: AppHandle, queue: State<'_, Queue>) -> Result
     }
 }
 
-/// Unlike the startup path this reports failures; debug builds refuse to replace themselves.
 #[tauri::command]
 pub async fn install_app_update_now(app: AppHandle, queue: State<'_, Queue>) -> Result<bool, String> {
     if cfg!(debug_assertions) {
@@ -83,7 +73,6 @@ async fn install_found(app: &AppHandle, queue: &Queue) -> Result<bool, String> {
     }
 }
 
-/// Network trouble gets its own code; anything else is a plain failed update.
 enum Failure {
     Network(String),
     Other(String),

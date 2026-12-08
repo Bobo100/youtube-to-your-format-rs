@@ -1,15 +1,11 @@
-//! Output file names. A job owns every file in its folder that starts with
-//! `<base>.` — `unique_base` guarantees no such file existed before — so
-//! cancelling can safely delete them all.
+//! A job owns every file in its folder that starts with `<base>.` — `unique_base` guarantees no such file existed before — so cancelling can safely delete them all.
 
 use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
 
-/// UTF-16 units, the way Windows counts path length: leaves room under the
-/// 260-character MAX_PATH for the folder and `.f299.mp4.part` style suffixes.
+/// UTF-16 units, the way Windows counts path length: leaves room under the 260-character MAX_PATH for the folder and `.f299.mp4.part` style suffixes.
 const MAX_UNITS: usize = 100;
 
-/// Turns a video title into a safe Windows file name stem.
 pub fn sanitize(title: &str) -> String {
     let cleaned: String = title
         .chars()
@@ -43,7 +39,6 @@ pub fn sanitize(title: &str) -> String {
     }
 }
 
-/// `base`, `base (2)`, `base (3)`… — the first one no existing file starts with.
 pub fn unique_base(dir: &Path, base: &str) -> String {
     let taken: Vec<String> = std::fs::read_dir(dir)
         .map(|entries| {
@@ -63,11 +58,7 @@ pub fn unique_base(dir: &Path, base: &str) -> String {
         .expect("an unbounded range always finds a free name")
 }
 
-/// Gives a finished working file its final name `<wanted>.<ext>` (or
-/// `<wanted> (2).<ext>`…) without ever replacing an existing file. Downloads
-/// and conversions both write under a working name first, so a process killed
-/// mid-write (app closed, Windows shutting down) never leaves a truncated file
-/// with a clean-looking name.
+/// Downloads and conversions both write under a working name first, so a process killed mid-write (app closed, Windows shutting down) never leaves a truncated file with a clean-looking name.
 pub fn place_without_replacing(part: &Path, dir: &Path, wanted: &str, ext: &str) -> io::Result<PathBuf> {
     for n in 1.. {
         let name = if n == 1 { wanted.to_owned() } else { format!("{wanted} ({n})") };

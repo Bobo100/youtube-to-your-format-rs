@@ -7,7 +7,6 @@ type Props = {
   onRetry: (job: Job) => void;
 };
 
-/** Downloads whose card is no longer on screen (e.g. after a new search). */
 export function OtherJobs({ jobs, onRetry }: Props) {
   if (jobs.length === 0) return null;
   return (

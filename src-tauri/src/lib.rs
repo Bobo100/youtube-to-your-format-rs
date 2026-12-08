@@ -12,8 +12,7 @@ pub fn run() {
     ytf_core::applog!("starting youtube-to-your-format {}", env!("CARGO_PKG_VERSION"));
     let state = commands::AppState::new().expect("LOCALAPPDATA and the HTTP client are available");
     tauri::Builder::default()
-        // A second launch (double-clicking the shortcut again) focuses the open
-        // window instead of starting a second app that installs into the same files.
+        // A second launch (double-clicking the shortcut again) focuses the open window instead of starting a second app that installs into the same files.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.unminimize();

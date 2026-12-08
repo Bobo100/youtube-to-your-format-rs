@@ -1,6 +1,3 @@
-//! Installs and verifies yt-dlp, ffmpeg/ffprobe and Deno under
-//! `%LOCALAPPDATA%\youtube-to-your-format\bin\` (user-writable, no admin).
-
 mod checksum;
 mod download;
 mod install;
@@ -53,7 +50,6 @@ pub enum ToolError {
 }
 
 impl ToolError {
-    /// Worth another attempt: the network or the server may recover.
     pub fn is_transient(&self) -> bool {
         match self {
             Self::Network(_) | Self::ResumeMismatch | Self::Checksum { .. } => true,
@@ -62,7 +58,6 @@ impl ToolError {
         }
     }
 
-    /// Error code shown to the frontend (wording lives in the i18n table).
     pub fn code(&self) -> &'static str {
         // ERROR_HANDLE_DISK_FULL 39, ERROR_DISK_FULL 112
         const DISK_FULL: [i32; 2] = [39, 112];
@@ -116,8 +111,7 @@ impl ToolPaths {
         })
     }
 
-    /// The onedir build lives in its own folder: no per-run unpacking into
-    /// %TEMP% (a killed onefile exe leaks a 24 MB `_MEI*` folder every time).
+    /// The onedir build lives in its own folder: no per-run unpacking into %TEMP% (a killed onefile exe leaks a 24 MB `_MEI*` folder every time).
     pub fn ytdlp_dir(&self) -> PathBuf {
         self.bin.join("yt-dlp")
     }
@@ -164,14 +158,11 @@ fn needed(paths: &ToolPaths, state: &ToolState) -> Vec<Tool> {
     tools
 }
 
-/// True when `prepare` has something to install (so it needs the write gate).
 pub fn needs_install(paths: &ToolPaths) -> bool {
     !needed(paths, &ToolState::load(&paths.state())).is_empty()
 }
 
-/// Makes sure all three tools are installed; only downloads what is missing.
-/// The caller holds `Updater::files()` (one owner for `bin/` and state.json)
-/// and, when `needs_install`, the write gate so no tool is running.
+/// The caller holds `Updater::files()` (one owner for `bin/` and state.json) and, when `needs_install`, the write gate so no tool is running.
 pub async fn prepare(
     paths: &ToolPaths,
     client: &Client,
@@ -241,7 +232,6 @@ async fn ytdlp_release(client: &Client, repo: &str) -> Result<release::Release, 
     release::latest(client, repo, manifest::YTDLP_ASSET, manifest::YTDLP_SUMS_ASSET).await
 }
 
-/// Downloads the onedir build, checks its hash and unpacks it to `yt-dlp.new\`.
 /// Safe while yt-dlp runs: nothing in use is touched until `swap_ytdlp`.
 async fn stage_ytdlp(
     paths: &ToolPaths,
@@ -266,7 +256,6 @@ async fn stage_ytdlp(
     Ok(release.version.clone())
 }
 
-/// Puts the staged build in place and checks it runs, rolling back if not.
 /// No yt-dlp may be running: hold the updater's write gate.
 async fn swap_ytdlp(paths: &ToolPaths) -> Result<(), ToolError> {
     replace_all(vec![paths.ytdlp_dir()]).await?;
@@ -305,8 +294,6 @@ async fn install_pinned(
     Ok(())
 }
 
-/// Runs each freshly installed exe; if any fails, every installed target (a
-/// file, or yt-dlp's folder) goes back to its previous version.
 async fn verify_or_rollback(checks: &[(PathBuf, &str, PathBuf)]) -> Result<(), ToolError> {
     for (exe, arg, _) in checks {
         if let Err(err) = verify_runs(exe, arg).await {
@@ -393,7 +380,7 @@ mod tests {
         assert_eq!(needed(&paths, &state), vec![Tool::Ffmpeg]);
     }
 
-    /// Real downloads (~95 MB). Run with `npm run rs:test -- --ignored`.
+    /// Real downloads (~95 MB).
     #[tokio::test]
     #[ignore]
     async fn installs_real_tools_into_a_temp_dir() {

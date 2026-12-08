@@ -1,6 +1,3 @@
-//! The four settings (folder, text size, colours, language), kept in
-//! `%LOCALAPPDATA%\youtube-to-your-format\settings.json`.
-
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
@@ -12,7 +9,6 @@ use crate::folders;
 #[serde(rename_all = "lowercase")]
 pub enum FontSize {
     Large,
-    /// The mockups were approved at this size.
     #[default]
     Xlarge,
 }
@@ -50,8 +46,7 @@ pub struct Settings {
     pub old_folder_hint_dismissed: bool,
 }
 
-/// One unreadable value (say, written by a newer version) resets only that
-/// field, not the whole file.
+/// One unreadable value (say, written by a newer version) resets only that field, not the whole file.
 fn lenient<'de, D, T>(deserializer: D) -> Result<T, D::Error>
 where
     D: serde::Deserializer<'de>,
@@ -61,8 +56,7 @@ where
     Ok(serde_json::from_value(value).unwrap_or_default())
 }
 
-/// Fields the settings screen changes; absent ones keep their value. Merging
-/// on the Rust side under one lock means two quick clicks cannot undo each other.
+/// Merging on the Rust side under one lock means two quick clicks cannot undo each other.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SettingsPatch {
@@ -90,8 +84,7 @@ impl SettingsPatch {
     }
 }
 
-/// True when a file can be created in `dir` (Program Files, `C:\`, folders
-/// under Controlled Folder Access cannot be written).
+/// True when a file can be created in `dir` (Program Files, `C:\`, folders under Controlled Folder Access cannot be written).
 pub fn can_write(dir: &Path) -> bool {
     tempfile::Builder::new().prefix(".ytf-check").tempfile_in(dir).is_ok()
 }
@@ -101,10 +94,7 @@ impl Settings {
         Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("youtube-to-your-format").join("settings.json"))
     }
 
-    /// A missing file means defaults. A damaged one is kept aside as
-    /// `settings.broken.json` (for Bobo to look at) and defaults are used. A
-    /// file that exists but is briefly locked is retried, not treated as absent
-    /// (that would overwrite the real settings on the next save).
+    /// A file that exists but is briefly locked is retried, not treated as absent (that would overwrite the real settings on the next save).
     pub fn load(path: &Path) -> Self {
         let Ok(bytes) = crate::tools::retry_io(|| std::fs::read(path)) else {
             return Self::default();
@@ -130,8 +120,7 @@ impl Settings {
         crate::tools::retry_io(|| std::fs::rename(&tmp, path))
     }
 
-    /// Where downloads go now. A chosen folder that is gone (a USB stick that
-    /// was unplugged) falls back to the default instead of failing.
+    /// A chosen folder that is gone (a USB stick that was unplugged) falls back to the default instead of failing.
     pub fn effective_output_dir(&self) -> PathBuf {
         self.output_dir
             .clone()

@@ -1,6 +1,5 @@
 use url::Url;
 
-/// What the user typed (or pasted) into the one big box.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Input {
     Url { url: String, has_video: bool, has_list: bool },

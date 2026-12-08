@@ -18,8 +18,7 @@ pub fn old_path(target: &Path) -> PathBuf {
     with_suffix(target, ".old")
 }
 
-/// Antivirus scans freshly written files and briefly holds them open, so
-/// renames and deletes retry on sharing violations / access denied.
+/// Antivirus scans freshly written files and briefly holds them open, so renames and deletes retry on sharing violations / access denied.
 pub fn retry_io<T>(mut op: impl FnMut() -> io::Result<T>) -> io::Result<T> {
     const SHARING_VIOLATION: i32 = 32;
     let mut delay = Duration::from_millis(200);
@@ -46,9 +45,7 @@ fn remove_any(path: &Path) -> io::Result<()> {
     }
 }
 
-/// Puts `target.new` (a file or a folder) in place of `target`, keeping the
-/// previous one as `target.old` for rollback. Windows cannot replace a running
-/// exe, so the caller must make sure nothing is executing from `target`.
+/// Windows cannot replace a running exe, so the caller must make sure nothing is executing from `target`.
 pub fn replace_with_new(target: &Path) -> io::Result<()> {
     let new = new_path(target);
     if new.is_file() {
@@ -64,8 +61,6 @@ pub fn replace_with_new(target: &Path) -> io::Result<()> {
     retry_io(|| fs::rename(&new, target))
 }
 
-/// Undoes `replace_with_new` after the new version failed verification: the
-/// previous version comes back, or a broken first install is removed.
 pub fn rollback(target: &Path) -> io::Result<()> {
     let old = old_path(target);
     if target.exists() {
@@ -77,8 +72,7 @@ pub fn rollback(target: &Path) -> io::Result<()> {
     Ok(())
 }
 
-/// Unpacks the whole archive into `<dir>.new/` (yt-dlp's onedir build: an exe
-/// plus `_internal/`). Entries escaping the folder are refused.
+/// Entries escaping the folder are refused.
 pub fn extract_zip_tree(archive: &Path, dir: &Path) -> io::Result<usize> {
     let staging = new_path(dir);
     if staging.exists() {
@@ -111,8 +105,6 @@ pub fn extract_zip_tree(archive: &Path, dir: &Path) -> io::Result<usize> {
     Ok(files)
 }
 
-/// Writes each `wanted` file name found in the archive (at any depth) to
-/// `<dir>/<name>.new`. Returns how many distinct names were found.
 pub fn extract_zip(archive: &Path, wanted: &[&str], dir: &Path) -> io::Result<usize> {
     let mut zip = zip::ZipArchive::new(File::open(archive)?).map_err(io::Error::other)?;
     let mut found = HashSet::new();

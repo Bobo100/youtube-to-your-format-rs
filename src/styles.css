@@ -383,8 +383,7 @@ body {
   }
 }
 
-/* Dark mode is opt-in from 設定. Text pairs keep AAA (7:1); bars, borders and
-   focus rings keep at least 3:1 against what they sit on. */
+/* Text pairs keep AAA (7:1); bars, borders and focus rings keep at least 3:1 against what they sit on. */
 :root[data-theme="dark"] {
   --track: #1e293b;
   --fg: #f1f5f9;
