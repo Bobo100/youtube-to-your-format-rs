@@ -76,7 +76,3 @@ npm run rs:build-debug             # 不打包的 debug exe(內嵌前端,不需 
 10. 放舊版 yt-dlp 模擬 YouTube 改版，確認會自動更新後重試
 11. app 自我更新
 12. 解除安裝舊版 Electron app,確認會出現舊資料夾提示
-
-## Commit 格式
-
-`type(scope): 中文描述`,type 用 `feat`、`fix`、`docs`、`refactor`、`chore`、`test`、`perf`、`ci`。每個改動都走 branch → PR。
